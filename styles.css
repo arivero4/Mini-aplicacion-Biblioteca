@@ -1,0 +1,289 @@
+/*
+ * styles.css — Capa 3: Presentación (estilos visuales)
+ *
+ * Responsabilidad: definir la apariencia visual de la interfaz.
+ * Este archivo no contiene lógica de negocio ni manipulación de datos.
+ *
+ * Organización de secciones:
+ *   1. Reset y base           — normalización entre navegadores
+ *   2. Header y Footer        — encabezado y pie de página
+ *   3. Navegación             — barra de botones de sección
+ *   4. Layout principal       — contenedor central y secciones
+ *   5. Tarjetas               — contenedor de formularios y tablas
+ *   6. Formularios            — inputs, selects y botones
+ *   7. Mensajes de resultado  — retroalimentación visual (éxito / error)
+ *   8. Tablas                 — estilos de tablas de datos
+ *   9. Badges de estado       — indicadores visuales disponible / prestado
+ */
+
+/* ============================================================
+   1. RESET Y BASE
+   Elimina márgenes y padding predeterminados del navegador.
+   box-sizing: border-box incluye padding y border en el ancho
+   total del elemento, facilitando el cálculo de layouts.
+============================================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f0f4f8;
+  color: #333;
+}
+
+/* ============================================================
+   2. HEADER Y FOOTER
+   Franja superior con identidad del sistema y pie informativo.
+============================================================ */
+header {
+  background-color: #1a3c6e;
+  color: white;
+  padding: 20px 30px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 1.6rem;
+  margin-bottom: 4px;
+}
+
+header p {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #777;
+  font-size: 0.85rem;
+  margin-top: 40px;
+  border-top: 1px solid #ddd;
+}
+
+/* ============================================================
+   3. NAVEGACIÓN
+   Barra horizontal de botones que controla qué sección se
+   muestra. La clase .activo se aplica desde ui.js para resaltar
+   el botón de la sección actual.
+============================================================ */
+nav {
+  background-color: #24549e;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  flex-wrap: wrap; /* Adapta a pantallas pequeñas */
+}
+
+.nav-btn {
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  color: white;
+  padding: 8px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+/* Estado hover y estado activo comparten el mismo estilo visual */
+.nav-btn:hover,
+.nav-btn.activo {
+  background-color: white;
+  color: #24549e;
+  border-color: white;
+  font-weight: 600;
+}
+
+/* ============================================================
+   4. LAYOUT PRINCIPAL Y SECCIONES
+   Las secciones (.seccion) están ocultas por defecto (display:none).
+   ui.js agrega la clase .activa para mostrar únicamente la sección
+   seleccionada, simulando navegación SPA sin recargar la página.
+============================================================ */
+main {
+  max-width: 960px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+.seccion {
+  display: none; /* Oculto por defecto; ui.js agrega .activa para mostrar */
+}
+
+.seccion.activa {
+  display: block;
+}
+
+.seccion h2 {
+  color: #1a3c6e;
+  margin-bottom: 20px;
+  border-bottom: 3px solid #24549e;
+  padding-bottom: 8px;
+}
+
+/* ============================================================
+   5. TARJETAS
+   Contenedor visual con sombra para agrupar formularios y tablas.
+   Cada .tarjeta corresponde a una unidad visual independiente.
+============================================================ */
+.tarjeta {
+  background: white;
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.tarjeta h3 {
+  color: #24549e;
+  margin-bottom: 16px;
+  font-size: 1rem;
+}
+
+/* ============================================================
+   6. FORMULARIOS
+   Estilos para inputs, selects y botones de acción.
+   .grupo-campo organiza los campos de entrada verticalmente.
+============================================================ */
+.grupo-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.grupo-campo input,
+.grupo-campo select {
+  padding: 9px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  width: 100%;
+}
+
+/* Resaltado del campo activo con borde azul y sombra suave */
+.grupo-campo input:focus,
+.grupo-campo select:focus {
+  outline: none;
+  border-color: #24549e;
+  box-shadow: 0 0 0 2px rgba(36, 84, 158, 0.15);
+}
+
+/* Botón principal: acciones de registro y préstamo */
+.btn-primary {
+  background-color: #24549e;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover {
+  background-color: #1a3c6e;
+}
+
+/* Botón de devolución: aparece en cada fila de préstamo activo */
+.btn-devolver {
+  background-color: #e07b00;
+  color: white;
+  border: none;
+  padding: 5px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.btn-devolver:hover {
+  background-color: #b56200;
+}
+
+/* ============================================================
+   7. MENSAJES DE RESULTADO
+   El elemento <p class="mensaje"> recibe dinámicamente la clase
+   "exito" o "error" desde mostrarMensaje() en ui.js, cambiando
+   su color de fondo para retroalimentar al usuario visualmente.
+============================================================ */
+.mensaje {
+  margin-top: 10px;
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  min-height: 36px; /* Reserva espacio aunque el mensaje esté vacío */
+}
+
+.mensaje.exito {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.mensaje.error {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+/* ============================================================
+   8. TABLAS DE DATOS
+   Estilos para las tablas de libros, estudiantes y préstamos.
+   Las filas alternas tienen fondo ligeramente distinto para
+   mejorar la legibilidad (zebra striping).
+============================================================ */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+thead {
+  background-color: #1a3c6e;
+  color: white;
+}
+
+thead th {
+  padding: 10px 12px;
+  text-align: left;
+}
+
+/* Zebra striping: filas pares con fondo azul muy claro */
+tbody tr:nth-child(even) {
+  background-color: #f5f8ff;
+}
+
+tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+/* ============================================================
+   9. BADGES DE ESTADO
+   Indicadores visuales pequeños que muestran la disponibilidad
+   de cada libro. ui.js aplica la clase "disponible" o "prestado"
+   según el valor del campo disponible en el objeto libro.
+============================================================ */
+.badge {
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Verde: el libro puede ser prestado */
+.badge.disponible {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+/* Rojo: el libro está actualmente en préstamo */
+.badge.prestado {
+  background-color: #f8d7da;
+  color: #721c24;
+}

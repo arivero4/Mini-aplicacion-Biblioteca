@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<!--
+  index.html — Biblioteca Universitaria Inteligente
+  Capa 3: Presentación (estructura HTML)
+
+  Arquitectura de tres capas aplicada:
+    - data.js     → Capa 1: almacenamiento en arrays dinámicos
+    - services.js → Capa 2: lógica de negocio y validaciones
+    - ui.js       → Capa 3: eventos del DOM y renderizado
+    - styles.css  → Capa 3: estilos visuales
+
+  Los scripts se cargan en orden estricto al final del <body>:
+    1. data.js     (los arrays deben existir primero)
+    2. services.js (necesita los arrays de data.js)
+    3. ui.js       (necesita las funciones de services.js)
+
+  Patrón de navegación: Single Page Application (SPA) simulada.
+    Las secciones se muestran/ocultan mediante clases CSS activa,
+    sin recargar la página ni usar un framework externo.
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biblioteca Universitaria Inteligente</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ======================================================
+       ENCABEZADO
+       Muestra el nombre del sistema. No tiene lógica asociada.
+  ====================================================== -->
+  <header>
+    <h1>Biblioteca Universitaria Inteligente</h1>
+    <p>Sistema de gestión de préstamos de libros físicos</p>
+  </header>
+
+  <!-- ======================================================
+       BARRA DE NAVEGACIÓN
+       Cada botón llama a mostrarSeccion(id) definida en ui.js.
+       El atributo data-seccion permite que ui.js identifique
+       qué botón activar visualmente al cambiar de sección.
+  ====================================================== -->
+  <nav>
+    <button class="nav-btn" data-seccion="sec-libros"
+            onclick="mostrarSeccion('sec-libros')">Libros</button>
+
+    <button class="nav-btn" data-seccion="sec-estudiantes"
+            onclick="mostrarSeccion('sec-estudiantes')">Estudiantes</button>
+
+    <button class="nav-btn" data-seccion="sec-prestamos"
+            onclick="mostrarSeccion('sec-prestamos')">Préstamos</button>
+
+    <button class="nav-btn" data-seccion="sec-disponibilidad"
+            onclick="mostrarSeccion('sec-disponibilidad')">Disponibilidad</button>
+  </nav>
+
+  <main>
+
+    <!-- ====================================================
+         SECCIÓN 1: GESTIÓN DE LIBROS
+         Permite registrar libros nuevos y ver el catálogo
+         completo con el estado de disponibilidad de cada uno.
+
+         Formulario:
+           - #inp-titulo, #inp-autor, #inp-isbn: campos de entrada
+           - El botón llama a accionRegistrarLibro() en ui.js
+           - #msg-libro: muestra el resultado de la operación
+
+         Tabla:
+           - #tabla-libros: tbody poblado por renderTablaLibros() en ui.js
+    ===================================================== -->
+    <section id="sec-libros" class="seccion">
+      <h2>Gestión de Libros</h2>
+
+      <div class="tarjeta">
+        <h3>Registrar nuevo libro</h3>
+        <form id="form-libro">
+          <div class="grupo-campo">
+            <input type="text" id="inp-titulo" placeholder="Título del libro" />
+            <input type="text" id="inp-autor"  placeholder="Autor" />
+            <input type="text" id="inp-isbn"   placeholder="ISBN" />
+          </div>
+          <button type="button" class="btn-primary"
+                  onclick="accionRegistrarLibro()">Registrar Libro</button>
+        </form>
+        <!-- Área de retroalimentación: recibe clase "exito" o "error" desde ui.js -->
+        <p id="msg-libro" class="mensaje"></p>
+      </div>
+
+      <div class="tarjeta">
+        <h3>Catálogo de libros</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Título</th>
+              <th>Autor</th>
+              <th>ISBN</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <!-- tbody vacío: renderTablaLibros() lo puebla al iniciar y tras cada cambio -->
+          <tbody id="tabla-libros"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================
+         SECCIÓN 2: GESTIÓN DE ESTUDIANTES
+         Permite registrar estudiantes y consultar la lista
+         de estudiantes habilitados para solicitar préstamos.
+
+         Formulario:
+           - #inp-codigo: código estudiantil único (ej: EST003)
+           - #inp-nombre: nombre completo del estudiante
+           - El botón llama a accionRegistrarEstudiante() en ui.js
+           - #msg-estudiante: muestra el resultado de la operación
+
+         Tabla:
+           - #tabla-estudiantes: tbody poblado por renderTablaEstudiantes()
+    ===================================================== -->
+    <section id="sec-estudiantes" class="seccion">
+      <h2>Gestión de Estudiantes</h2>
+
+      <div class="tarjeta">
+        <h3>Registrar nuevo estudiante</h3>
+        <form id="form-estudiante">
+          <div class="grupo-campo">
+            <input type="text" id="inp-codigo"
+                   placeholder="Código estudiantil (ej: EST003)" />
+            <input type="text" id="inp-nombre"
+                   placeholder="Nombre completo" />
+          </div>
+          <button type="button" class="btn-primary"
+                  onclick="accionRegistrarEstudiante()">Registrar Estudiante</button>
+        </form>
+        <p id="msg-estudiante" class="mensaje"></p>
+      </div>
+
+      <div class="tarjeta">
+        <h3>Estudiantes registrados</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Código</th>
+              <th>Nombre</th>
+            </tr>
+          </thead>
+          <!-- tbody vacío: renderTablaEstudiantes() lo puebla al iniciar y tras cada cambio -->
+          <tbody id="tabla-estudiantes"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================
+         SECCIÓN 3: GESTIÓN DE PRÉSTAMOS
+         Permite realizar nuevos préstamos y consultar los
+         préstamos activos con opción de marcar devolución.
+
+         Formulario de préstamo:
+           - #sel-estudiante: selector poblado con todos los estudiantes
+           - #sel-libro: selector poblado SOLO con libros disponibles
+           - El botón llama a accionRealizarPrestamo() en ui.js
+           - #msg-prestamo: muestra el resultado (también lo usan las devoluciones)
+
+         Tabla de activos:
+           - #tabla-prestamos: tbody poblado por renderTablaPrestamos()
+           - Cada fila tiene un botón que llama a accionDevolver(id)
+    ===================================================== -->
+    <section id="sec-prestamos" class="seccion">
+      <h2>Gestión de Préstamos</h2>
+
+      <div class="tarjeta">
+        <h3>Realizar préstamo</h3>
+        <div class="grupo-campo">
+          <!-- Selector de estudiantes: cargado por cargarSelectores() en ui.js -->
+          <select id="sel-estudiante"></select>
+          <!-- Selector de libros disponibles: actualizado tras cada préstamo/devolución -->
+          <select id="sel-libro"></select>
+        </div>
+        <button type="button" class="btn-primary"
+                onclick="accionRealizarPrestamo()">Registrar Préstamo</button>
+        <p id="msg-prestamo" class="mensaje"></p>
+      </div>
+
+      <div class="tarjeta">
+        <h3>Préstamos activos</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Libro</th>
+              <th>Estudiante</th>
+              <th>Fecha</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <!-- tbody vacío: renderTablaPrestamos() lo puebla con botones de devolución -->
+          <tbody id="tabla-prestamos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================
+         SECCIÓN 4: DISPONIBILIDAD
+         Vista de solo lectura que muestra en tiempo real
+         qué libros están disponibles para ser prestados.
+
+         Tabla:
+           - #tabla-libros-disponibles: poblada por el script inline
+             que extiende mostrarSeccion() para actualizar esta tabla
+             cada vez que el usuario navega a esta sección.
+    ===================================================== -->
+    <section id="sec-disponibilidad" class="seccion">
+      <h2>Disponibilidad de Libros</h2>
+
+      <div class="tarjeta">
+        <h3>Libros disponibles para préstamo</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Título</th>
+              <th>Autor</th>
+              <th>ISBN</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <!-- tbody vacío: actualizado cada vez que se navega a esta sección -->
+          <tbody id="tabla-libros-disponibles"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Biblioteca Universitaria Inteligente &mdash; Modelo de Tres Capas &mdash; Programación 3</p>
+  </footer>
+
+  <!--
+    Orden de carga de scripts — IMPORTANTE:
+    Los scripts deben cargarse en este orden para que las dependencias
+    entre capas estén disponibles en el momento en que se necesitan.
+
+      1. data.js     → declara los arrays globales (libros, estudiantes, prestamos)
+      2. services.js → sus funciones usan los arrays de data.js
+      3. ui.js       → sus funciones usan las de services.js y el DOM ya cargado
+  -->
+  <script src="data.js"></script>
+  <script src="services.js"></script>
+  <script src="ui.js"></script>
+
+  <!--
+    Extensión de mostrarSeccion() para la sección de disponibilidad.
+
+    Por qué está aquí y no en ui.js:
+      ui.js define mostrarSeccion() y se carga antes de este bloque.
+      Aquí se "envuelve" (wrapper pattern) esa función para agregar
+      el comportamiento de refrescar la tabla de disponibilidad
+      sin modificar el archivo ui.js original.
+  -->
+  <script>
+    const _orig = mostrarSeccion;
+
+    /**
+     * Extiende mostrarSeccion() para que, al navegar a la sección
+     * de disponibilidad, se regenere la tabla con los datos actuales.
+     * @param {string} id - ID de la sección a mostrar
+     */
+    mostrarSeccion = function(id) {
+      _orig(id); // Ejecutar comportamiento original de navegación
+
+      // Comportamiento adicional exclusivo para la sección de disponibilidad
+      if (id === "sec-disponibilidad") {
+        const disponibles = consultarDisponibilidad(); // Capa de negocio
+        const tbody       = document.getElementById("tabla-libros-disponibles");
+        tbody.innerHTML   = "";
+
+        if (disponibles.length === 0) {
+          tbody.innerHTML = `<tr>
+            <td colspan="5" style="text-align:center">No hay libros disponibles</td>
+          </tr>`;
+          return;
+        }
+
+        disponibles.forEach(l => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${l.id}</td>
+              <td>${l.titulo}</td>
+              <td>${l.autor}</td>
+              <td>${l.isbn}</td>
+              <td><span class="badge disponible">Disponible</span></td>
+            </tr>`;
+        });
+      }
+    };
+  </script>
+
+</body>
+</html>
